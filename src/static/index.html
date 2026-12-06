@@ -7,40 +7,139 @@
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
-    <header>
-      <h1>Campus Club Hub</h1>
-      <h2>Find your club, join an activity</h2>
+    <header class="hero">
+      <div class="hero-inner">
+        <div class="hero-brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect width="36" height="36" rx="10" fill="rgba(255,255,255,0.16)" />
+              <path
+                d="M18 8L28 13L18 18L8 13L18 8Z"
+                stroke="#FFFFFF"
+                stroke-width="2"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M12 16V23.2C12 24.4 14.7 26 18 26C21.3 26 24 24.4 24 23.2V16"
+                stroke="#FFFFFF"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M28 13V20"
+                stroke="#FBBF24"
+                stroke-width="2"
+                stroke-linecap="round"
+              />
+            </svg>
+          </div>
+          <div>
+            <p class="hero-eyebrow">University Student Organizations · Open Enrollment</p>
+            <h1>Campus Club Hub</h1>
+            <p class="hero-subtitle">
+              Discover student-run clubs, check live seat availability, and reserve your spot for upcoming weekly sessions.
+            </p>
+          </div>
+        </div>
+
+        <div class="hero-stats" aria-label="Enrollment overview">
+          <div class="stat-pill">
+            <span class="stat-value" id="stat-clubs">--</span>
+            <span class="stat-label">Active Clubs</span>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-value" id="stat-members">--</span>
+            <span class="stat-label">Signed Up</span>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-value" id="stat-spots">--</span>
+            <span class="stat-label">Open Spots</span>
+          </div>
+        </div>
+      </div>
     </header>
-    <main>
-      <section id="activities-container">
-        <h3>Clubs &amp; Activities</h3>
-        <div id="activities-list">
-          <!-- Activities will be loaded here -->
-          <p>Loading activities...</p>
+
+    <main class="page-layout">
+      <section id="activities-container" class="panel" aria-labelledby="activities-heading">
+        <div class="panel-header">
+          <div>
+            <h2 id="activities-heading">Clubs &amp; Weekly Activities</h2>
+            <p class="panel-subtitle">Browse open sessions or select any club to pre-fill the signup form.</p>
+          </div>
+          <div class="search-box">
+            <label for="search-input" class="sr-only">Search clubs</label>
+            <input
+              type="search"
+              id="search-input"
+              placeholder="Search by club, topic, or room..."
+              autocomplete="off"
+            />
+          </div>
+        </div>
+
+        <div id="category-filters" class="filter-bar" role="tablist" aria-label="Filter clubs by category">
+          <button type="button" class="filter-chip active" data-category="All" role="tab" aria-selected="true">
+            All
+          </button>
+        </div>
+
+        <div id="activities-list" class="activities-grid">
+          <p class="loading-state">Loading campus clubs...</p>
         </div>
       </section>
-      <section id="signup-container">
-        <h3>Sign Up for a Club Activity</h3>
-        <form id="signup-form">
+
+      <aside id="signup-container" class="panel signup-panel" aria-labelledby="signup-heading">
+        <div class="signup-header">
+          <span class="signup-kicker">Instant Registration</span>
+          <h2 id="signup-heading">Sign Up for an Activity</h2>
+          <p class="panel-subtitle">
+            Enter your university email and pick a club. Seats update in real time.
+          </p>
+        </div>
+
+        <form id="signup-form" novalidate>
           <div class="form-group">
-            <label for="email">Your Email:</label>
-            <input type="email" id="email" required placeholder="you@campus.edu" />
+            <label for="email">Student Email</label>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              required
+              autocomplete="email"
+              placeholder="you@campus.edu"
+            />
           </div>
+
           <div class="form-group">
-            <label for="activity">Choose a Club:</label>
-            <select id="activity" required>
+            <label for="activity">Select Club</label>
+            <select id="activity" name="activity" required>
               <option value="">-- Choose a club --</option>
-              <!-- Club options will be loaded here -->
             </select>
           </div>
-          <button type="submit">Sign Up</button>
+
+          <button type="submit" id="submit-btn" class="primary-btn">
+            Confirm Registration
+          </button>
         </form>
-        <div id="message" class="hidden"></div>
-      </section>
+
+        <div id="message" class="message hidden" role="status" aria-live="polite"></div>
+
+        <div class="signup-notes">
+          <h3>Good to Know</h3>
+          <ul>
+            <li>All sessions are free and open to current university students.</li>
+            <li>You can sign up for multiple clubs as long as seats remain.</li>
+            <li>Each email can register once per club to keep attendance accurate.</li>
+          </ul>
+        </div>
+      </aside>
     </main>
-    <footer>
-      <p>&copy; 2026 Campus Club Hub</p>
+
+    <footer class="site-footer">
+      <p>Campus Club Hub · University Student Activities Portal</p>
     </footer>
+
     <script src="app.js"></script>
   </body>
 </html>

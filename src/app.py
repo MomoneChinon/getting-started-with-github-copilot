@@ -1,78 +1,132 @@
 """
 Campus Club Hub API
 
-A FastAPI application that lets university students browse campus clubs
-and sign up for club activities, with live seat availability.
+FastAPI backend powering the university student club directory and
+activity signup portal with real-time seat availability.
 """
-from fastapi import FastAPI, HTTPException
-from fastapi.staticfiles import StaticFiles
-from fastapi.responses import RedirectResponse
-import os
+
 from pathlib import Path
+import re
 
-app = FastAPI(title="Campus Club Hub API",
-              description="API for browsing university clubs and signing up for club activities")
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import RedirectResponse
+from fastapi.staticfiles import StaticFiles
 
-# Mount the static files directory
-current_dir = Path(__file__).parent
-app.mount("/static", StaticFiles(directory=os.path.join(Path(__file__).parent,
-          "static")), name="static")
+app = FastAPI(
+    title="Campus Club Hub API",
+    description="API for browsing university clubs and signing up for campus activities.",
+    version="1.0.0",
+)
 
-# In-memory club activity database
-activities = {
+STATIC_DIR = Path(__file__).resolve().parent / "static"
+app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+
+EMAIL_PATTERN = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
+# In-memory club activity catalog
+activities: dict[str, dict] = {
     "Photography Club": {
-        "description": "Weekly photo walks around campus, portrait sessions and photo editing workshops for all levels",
+        "category": "Arts & Media",
+        "description": (
+            "Weekly golden-hour photo walks around campus, portrait lighting labs, "
+            "and Lightroom editing sessions open to all cameras and skill levels."
+        ),
         "schedule": "Saturdays, 2:00 PM - 4:00 PM",
+        "location": "Student Union, Room 204",
         "max_participants": 25,
-        "participants": ["alex@campus.edu", "mia@campus.edu"]
+        "participants": ["alex@campus.edu", "mia@campus.edu"],
     },
     "Coding Club": {
-        "description": "Build side projects together, practice algorithms and prepare for hackathons",
-        "schedule": "Tuesdays and Thursdays, 7:00 PM - 9:00 PM",
+        "category": "Technology",
+        "description": (
+            "Collaborative open-source sprints, technical interview workshops, "
+            "and weekend hackathon teams building real campus tools."
+        ),
+        "schedule": "Tuesdays & Thursdays, 7:00 PM - 9:00 PM",
+        "location": "Engineering Hall, Lab 3B",
         "max_participants": 30,
-        "participants": ["leo@campus.edu", "nora@campus.edu"]
+        "participants": ["leo@campus.edu", "nora@campus.edu"],
     },
     "Badminton Club": {
-        "description": "Casual games and friendly tournaments for players of all skill levels",
-        "schedule": "Mondays and Wednesdays, 6:00 PM - 8:00 PM",
+        "category": "Sports",
+        "description": (
+            "Open-court doubles rallies, footwork drills, and friendly inter-faculty "
+            "ladders with spare rackets available for newcomers."
+        ),
+        "schedule": "Mondays & Wednesdays, 6:00 PM - 8:00 PM",
+        "location": "Campus Recreation Center, Court 2",
         "max_participants": 20,
-        "participants": ["sam@campus.edu", "ivy@campus.edu"]
+        "participants": ["sam@campus.edu", "ivy@campus.edu"],
     },
     "Debate Society": {
-        "description": "Weekly debates on tech, campus life and current affairs, plus public speaking practice",
+        "category": "Humanities",
+        "description": (
+            "Structured parliamentary debates on technology policy, ethics, and "
+            "current affairs, paired with weekly public speaking feedback."
+        ),
         "schedule": "Fridays, 7:00 PM - 9:00 PM",
+        "location": "Liberal Arts Hall, Room 102",
         "max_participants": 16,
-        "participants": ["omar@campus.edu"]
-    }
+        "participants": ["omar@campus.edu"],
+    },
 }
 
 
-@app.get("/")
-def root():
+@app.get("/", include_in_schema=False)
+def root() -> RedirectResponse:
+    """Redirect the root URL to the web application."""
     return RedirectResponse(url="/static/index.html")
 
 
+@app.get("/health")
+def health_check() -> dict[str, str]:
+    """Return service health status."""
+    return {"status": "ok"}
+
+
 @app.get("/activities")
-def get_activities():
+def get_activities() -> dict[str, dict]:
+    """Return all available campus club activities and current rosters."""
     return activities
 
 
 @app.post("/activities/{activity_name}/signup")
-def signup_for_activity(activity_name: str, email: str):
-    """Sign up a student for a club activity"""
-    # Validate activity exists
+def signup_for_activity(activity_name: str, email: str) -> dict[str, object]:
+    """Sign up a student for a campus club activity."""
     if activity_name not in activities:
         raise HTTPException(status_code=404, detail="Activity not found")
 
-    # Get the specific activity
-    activity = activities[activity_name]
+    normalized_email = email.strip().lower()
+    if not EMAIL_PATTERN.match(normalized_email):
+        raise HTTPException(
+            status_code=400,
+            detail="Please enter a valid email address",
+        )
 
-    # Reject duplicate signups and full activities
-    if email in activity["participants"]:
-        raise HTTPException(status_code=400, detail="Already signed up for this activity")
+    activity = activities[activity_name]
+    existing_emails = {member.strip().lower() for member in activity["participants"]}
+
+    if normalized_email in existing_emails:
+        raise HTTPException(
+            status_code=400,
+            detail="Already signed up for this activity",
+        )
+
     if len(activity["participants"]) >= activity["max_participants"]:
         raise HTTPException(status_code=400, detail="Activity is full")
 
-    # Add student
-    activity["participants"].append(email)
-    return {"message": f"Signed up {email} for {activity_name}"}
+    activity["participants"].append(normalized_email)
+    spots_left = activity["max_participants"] - len(activity["participants"])
+
+    return {
+        "message": f"Signed up {normalized_email} for {activity_name}",
+        "activity": activity_name,
+        "email": normalized_email,
+        "spots_left": spots_left,
+    }
+
+
+if __name__ == "__main__":
+    import uvicorn
+
+    uvicorn.run("src.app:app", host="127.0.0.1", port=8000, reload=True)
